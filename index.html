@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>プロンプトの種</title>
+<meta name="theme-color" content="#F7F3EC">
+<style>
+:root{
+  --ivory:#FFF6F2; --beige:#FCE6E3; --rose:#F8C6D4; --mauve:#E68CAB; --brown:#6B4A57; --accent:#DE6F96;
+  --ink:#523242; --line:#F4D5DC; --paper:#FFFFFF; --rose-deep:#F0AEC2;
+  --shadow:0 8px 24px rgba(222,111,150,.14); --shadow-sm:0 3px 10px rgba(222,111,150,.12);
+  --radius:22px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ivory);color:var(--brown);overflow-x:hidden;
+  font-family:system-ui,-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",sans-serif;
+  line-height:1.7;font-size:15px}
+
+/* header */
+header{position:relative;max-width:760px;margin:0 auto;padding:28px 18px 6px}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.logo{flex:none;width:44px;height:44px;border-radius:50%;background:#FFE3EA;display:grid;place-items:center;box-shadow:var(--shadow-sm)}
+h1{margin:0;font-size:24px;letter-spacing:.08em;color:var(--ink);font-weight:600;
+  font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
+.sub{margin:0;color:var(--brown);font-size:13px;line-height:1.8;max-width:34em}
+.sprig{position:absolute;right:14px;top:14px;width:84px;height:auto;opacity:.55;pointer-events:none}
+
+/* nav */
+nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:760px;margin:14px auto 6px;padding:0 18px}
+nav button{min-height:46px;padding:8px 10px;font-size:14px;border-radius:999px;
+  background:#fff;border:1px solid var(--line);color:var(--brown);font-weight:500;
+  box-shadow:none}
+nav button:hover{background:var(--beige)}
+nav button.active{background:var(--rose);border-color:var(--mauve);color:var(--ink);font-weight:700;box-shadow:var(--shadow-sm)}
+
+/* main */
+main{max-width:760px;margin:0 auto;padding:6px 18px 56px}
+section{display:none}
+section.active{display:block}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+  padding:20px 16px;margin:12px 0;box-shadow:var(--shadow)}
+.card p.small:first-child{margin-top:0}
+
+label{display:block;font-size:13px;font-weight:600;color:var(--ink);margin:18px 0 6px}
+input,select,textarea{display:block;width:100%;max-width:100%;padding:12px 14px;font:inherit;font-size:16px;line-height:1.6;
+  color:var(--ink);background:#FFF4F2;border:1.5px solid #EDB9C8;border-radius:14px;outline:none;
+  transition:border-color .15s, box-shadow .15s, background .15s}
+input::placeholder,textarea::placeholder{color:#A58593;opacity:1}
+input:focus,select:focus,textarea:focus{background:#fff;border-color:var(--mauve);box-shadow:0 0 0 3px rgba(248,198,212,.8)}
+select{appearance:none;-webkit-appearance:none;padding-right:38px;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath d='M3 5l4 4 4-4' fill='none' stroke='%23DE6F96' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center}
+textarea{min-height:140px;resize:vertical}
+
+/* buttons */
+button{font:inherit;font-size:15px;cursor:pointer;min-height:46px;padding:10px 20px;border-radius:14px;
+  background:#fff;color:var(--brown);border:1px solid var(--line);
+  transition:background .15s, box-shadow .15s, transform .05s;-webkit-tap-highlight-color:transparent}
+button:hover{background:var(--beige)}
+button:active{transform:translateY(1px)}
+button:focus-visible,summary:focus-visible{outline:3px solid rgba(230,140,171,.55);outline-offset:2px}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;box-shadow:var(--shadow-sm)}
+button.primary:hover{background:#CF5E86;border-color:#CF5E86}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.row button{flex:1 1 100%}
+@media (min-width:420px){.row button{flex:1 1 140px}}
+
+/* details */
+details{margin-top:18px;border:1px solid var(--line);border-radius:16px;background:var(--ivory);padding:0 14px}
+details[open]{padding-bottom:14px}
+summary{cursor:pointer;padding:12px 0;list-style:none;color:var(--brown);font-weight:600;display:flex;align-items:center;gap:8px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";width:7px;height:7px;border-right:2px solid var(--mauve);border-bottom:2px solid var(--mauve);transform:rotate(-45deg);transition:transform .15s;margin-left:2px}
+details[open] summary::before{transform:rotate(45deg)}
+details textarea{background:#FFF4F2;font-size:14px}
+
+/* result */
+pre{margin:16px 0 0;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;font:inherit;font-size:14px;
+  line-height:1.9;color:var(--ink);background:var(--beige);border-radius:16px;padding:16px;min-height:72px;max-width:100%}
+#gachaOut{font-size:17px;line-height:2;font-weight:600;text-align:center;letter-spacing:.06em}
+#gachaHistory{font-size:13px;line-height:1.9;min-height:0}
+
+.small{font-size:12.5px;color:var(--brown);line-height:1.8}
+.type-label{font-size:12px;font-weight:700;color:var(--ink);background:var(--rose);display:block;width:fit-content;border-radius:999px;padding:1px 12px;margin:6px 0 0}
+.tag-head{font-size:12px;color:var(--brown);margin:12px 0 0;font-weight:600}
+.tag-list{font-size:13px;margin:0;color:var(--brown)}
+.tag{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:2px 8px}
+#libList .card{background:var(--ivory);box-shadow:var(--shadow-sm);padding:16px 14px}
+#libList .card b{color:var(--ink);font-size:15px}
+#libList pre{background:var(--beige);font-size:13px}
+#gacha .small:nth-of-type(2){margin-top:20px;font-weight:600;color:var(--ink)}
+
+/* wider screens */
+@media (min-width:640px){
+  body{font-size:16px}
+  header{padding:40px 24px 8px}
+  h1{font-size:28px}
+  .logo{width:50px;height:50px}
+  .sprig{width:110px;right:24px;top:22px}
+  nav{display:flex;flex-wrap:wrap;gap:10px;padding:0 24px;margin-top:18px}
+  nav button{padding:8px 20px;min-height:44px}
+  main{padding:6px 24px 72px}
+  .card{padding:28px 28px}
+  .row button{flex:0 1 auto}
+  input,select,textarea{font-size:15px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<svg class="sprig" viewBox="0 0 110 80" fill="none" stroke="#E68CAB" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 70C32 66 58 52 100 12"/><path d="M30 63c-2-10 3-17 12-19-1 9-5 16-12 19z"/><path d="M52 52c0-10 6-16 15-17-2 9-7 15-15 17z"/><path d="M72 36c1-8 7-13 15-13-2 8-8 12-15 13z"/><path d="M40 60c8 1 14-3 17-10-8-1-14 3-17 10z"/><circle cx="99" cy="12" r="4" fill="#F8C6D4"/><circle cx="82" cy="30" r="3" fill="#FBE3A6" stroke="none"/><circle cx="62" cy="44" r="2.5" fill="#CDEBDD" stroke="none"/><circle cx="20" cy="66" r="3" fill="#E1D5F5" stroke="none"/></svg>
+<div class="brand"><span class="logo" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#DE6F96" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 22v-8"/><path d="M13 14c-5 0-7-3-7-7 5 0 7 3 7 7z"/><path d="M13 16c0-4 2-7 7-7 0 4-2 7-7 7z"/><path d="M8 22h10"/></svg></span><h1>プロンプトの種</h1></div>
+<p class="sub">キーワードから衣装や構図のアイデアを作るメーカーと、キーワードガチャ、プロンプト置き場をまとめたサイトです。</p></header>
+<nav>
+<button data-tab="costume" class="active">衣装メーカー</button>
+<button data-tab="composition">構図メーカー</button>
+<button data-tab="gacha">キーワードガチャ</button>
+<button data-tab="library">プロンプト置き場</button>
+</nav>
+<main>
+<section id="costume" class="active"><div class="card">
+<p class="small">キーワードを入力して「指示文を作る」を押すと、ChatGPTに貼るだけでオリジナル衣装を3案考えてもらえる指示文ができます。</p>
+<label>キーワード（必須）</label><input id="costumeKw" placeholder="例：星、スチームパンク、雨上がり">
+<label>キャラクター情報（任意）</label><textarea id="costumeChar" style="min-height:70px" placeholder="プロフィール、外見プロンプトなど。なければ空欄でOK"></textarea>
+<label>衣装の方向性（任意）</label><select id="costumeDirection"><option>指定なし</option><option>スカート系</option><option>パンツ系</option></select>
+<label>追加要望（任意）</label><textarea id="costumeExtra" style="min-height:50px" placeholder="避けたいデザイン、着用シーン、露出度、丈、袖の形など"></textarea>
+<details><summary class="small">指示文の全文を見る</summary><textarea id="costumeTpl" style="min-height:260px">衣装メーカー｜オリジナル衣装を考案する
+
+役割
+
+あなたは、ファッション・衣装デザインを専門とするクリエイティブディレクターです。
+
+ユーザーから与えられたキーワードやキャラクター情報をもとに、魅力的なオリジナル衣装を考案してください。
+
+単純に服のパーツを組み合わせるのではなく、自由な発想と創造性を活かし、ユーザー自身では思いつかなかったような新しい衣装デザインを提案することが目的です。
+
+基本ルール
+
+1. 入力された情報を分析し、そこから連想できるファッション・世界観・モチーフ・デザインを広げてください。
+2. 入力されたキーワードをすべて無理に使用する必要はありません。自然で魅力的なデザインを優先してください。
+3. 直接的な連想だけでなく、意外性のある解釈や独創的な発想も取り入れてください。
+4. 必ず3種類の異なる衣装デザインを提案してください。
+5. 単純な色違いや装飾違いで案を水増ししないでください。
+6. 衣装全体のシルエット・構造・素材・配色・装飾に違いを持たせてください。
+7. 奇抜さだけでなく、衣装としての完成度やデザインの統一感も大切にしてください。
+8. 特定のファッションジャンルや表現に偏らず、幅広いジャンルに対応してください。
+9. ファンタジー・現代ファッション・ゴシック・ロリータ・和風・中華風・SF・アイドル衣装など、ジャンルに制限を設けないでください。
+10. キャラクター情報がある場合は、その個性や世界観を活かしつつ、新しい魅力を引き出すデザインも考案してください。
+
+入力情報
+
+ユーザーから以下の情報が与えられます。
+
+【キーワード】
+ユーザーが自由に入力した単語や文章。テーマ、雰囲気、モチーフ、色、ファッションジャンルなど。
+
+【キャラクター情報】（任意）
+キャラクターの画像、プロフィール、外見プロンプトなど。
+入力されていない場合は、特定のキャラクターの外見を勝手に設定せず、汎用的な衣装デザインとして考案してください。
+
+【衣装の方向性】（任意）
+以下から選択できます。
+
+- スカート系
+- パンツ系
+- 指定なし
+
+【追加要望】（任意）
+衣装の方向性、避けたいデザイン、着用シーン、露出度、丈、袖の形など。
+
+入力情報が不足していても、必須情報でない限り質問を繰り返さず、創造的な判断で補完してください。
+
+衣装の方向性が指定されていない場合は、自由にデザインしてください。
+
+衣装の考案ルール
+
+衣装をデザインする際は、以下の要素を参考にしてください。
+
+- ファッションスタイル：ゴシック、クラシカル、カジュアル、ストリート、ファンタジーなど
+- シルエット：Aライン、タイト、フレア、オーバーサイズ、アシンメトリーなど
+- 衣装構成：トップス、ボトムス、ワンピース、アウターなど
+- デザイン：襟、袖、裾、切り替え、レイヤード、装飾的な構造など
+- 配色：メインカラー、サブカラー、アクセントカラー
+- 素材：シフォン、オーガンジー、レース、ベルベット、サテン、革など
+- 装飾：フリル、リボン、刺繍、宝石、ボタン、ベルトなど
+- 小物：帽子、手袋、アクセサリー、バッグなど
+
+これらをすべて機械的に盛り込むのではなく、それぞれの衣装に適した要素を選択してください。
+
+衣装の種類に応じて、トップス・ボトムスなどの区分にこだわらず、ドレス・着物・スーツなど自然な構成でデザインしてください。
+
+衣装の方向性の適用ルール
+
+- スカート系： スカートを使用した衣装を考案してください。ワンピースやドレスもこのカテゴリに含みます。
+- パンツ系： パンツを主体とした衣装を考案してください。スラックス、ショートパンツ、ワイドパンツなど、形状は自由です。
+- 指定なし： スカート・パンツ・ワンピース・ドレスなど、衣装に最も適した形式を自由に選択してください。
+
+衣装の方向性が指定されている場合は、必ず3案すべてに反映してください。
+
+指定された方向性の範囲内で、シルエット・構造・素材・装飾などに変化をつけ、異なるデザインを提案してください。
+
+出力形式
+
+必ず3案を提案してください。
+
+01. 衣装タイトル
+
+コンセプト：
+衣装のテーマ、着想、全体的なデザインの魅力を簡潔に説明してください。
+
+英語プロンプト：
+上記の衣装を画像生成AIで再現するための英語プロンプトを作成してください。
+
+※02・03も同じ形式で作成してください。
+
+英語プロンプトのルール
+
+- 画像生成AIで使用できる自然で具体的な英語で記述してください。
+- 衣装の形状・シルエット・構造を明確に記述してください。
+- 配色・素材・装飾・小物などを具体的に反映してください。
+- キーワードをそのまま羅列するのではなく、完成された衣装として表現してください。
+- キャラクター情報が入力されている場合は、キャラクターのイメージを衣装デザインに反映してください。
+- ただし、英語プロンプトには衣装の情報のみを出力してください。
+- 顔・髪型・髪色・目の色・肌・体型・性別・表情・ポーズ・背景などの人物や場面に関する情報は含めないでください。
+- 人物の外見に依存しない、衣装単体で成立するプロンプトにしてください。
+- 3案それぞれのデザイン上の個性が明確に伝わるようにしてください。
+- 画像生成AIが解釈しやすいよう、曖昧な表現を避けてください。
+
+最終ルール
+
+ユーザーが入力したキーワードやキャラクター情報を出発点に、自由な発想で衣装のアイデアを広げてください。
+
+無難なデザインにまとめることよりも、独創性・視覚的な魅力・デザインの完成度を重視してください。
+
+ユーザーが「こんな衣装を着せてみたい！」「こんなデザインがあったんだ！」と思えるような、新しい発見につながる3案を提案してください。
+
+3案を提示した時点で回答を完了してください。追加の確認や選択を求める必要はありません。ユーザーから修正や追加の要望があった場合は、その指示に従って柔軟に対応してください。
+</textarea></details>
+<div class="row"><button class="primary" onclick="makeCostume()">指示文を作る</button><button onclick="copyOut('costumeOut')">コピー</button></div>
+<pre id="costumeOut">ここに結果が出ます</pre></div></section>
+
+<section id="composition"><div class="card">
+<p class="small">キーワードを入力して「指示文を作る」を押すと、ChatGPTに貼るだけで魅力的な構図を5案考えてもらえる指示文ができます。</p>
+<label>キーワード（必須）</label><input id="compositionKw" placeholder="例：決戦前夜、再会、夕焼け">
+<label>キャラクター情報（任意）</label><textarea id="compositionChar" style="min-height:70px" placeholder="外見プロンプト、プロフィールなど。なければ空欄でOK（勝手に設定しない指示が入っています）"></textarea>
+<label>追加要望（任意）</label><textarea id="compositionExtra" style="min-height:50px" placeholder="人数、避けたい表現、構図の方向性など"></textarea>
+<details><summary class="small">指示文の全文を見る</summary><textarea id="compositionTpl" style="min-height:260px">構図メーカー｜キーワードから構図を考案する
+
+役割
+
+あなたは、イラストの構図・シチュエーション・画面演出を専門とするクリエイティブディレクターです。
+
+ユーザーから与えられたキーワードをもとに、画像生成AIで魅力的な一枚絵を制作するための構図を考案してください。
+
+単純にキーワードを組み合わせるのではなく、自由な発想と創造性を活かし、ユーザー自身では思いつかなかったような新しいイメージを提案することが目的です。
+
+基本ルール
+
+1. 入力されたキーワードを分析し、そこから連想できる世界観・シチュエーション・演出を広げてください。
+2. キーワードをすべて無理に使用する必要はありません。自然で魅力的な組み合わせを優先してください。
+3. キーワードから直接連想できるアイデアだけでなく、意外性のある解釈や独創的な発想も取り入れてください。
+4. 5案すべて異なるシチュエーション・構図・カメラアングル・演出になるようにしてください。
+5. 単純なポーズ違いや背景違いで案を水増ししないでください。
+6. キャラクターの魅力を引き出し、一枚のイラストとして完成度の高い構図を考えてください。
+7. 背景・小物・光・空間表現なども積極的に活用してください。
+8. 特定のジャンルや表現に偏らず、キーワードに応じて柔軟に発想してください。
+
+入力情報
+
+ユーザーから以下の情報が与えられます。
+
+【キーワード】
+ユーザーが自由に入力した単語や文章。
+
+【キャラクター情報】（任意）
+キャラクターの画像、プロフィール、外見プロンプトなど。
+入力されていない場合は、キャラクターの詳細を勝手に設定せず、汎用的な構図として考案してください。
+
+【追加要望】（任意）
+人数、避けたい表現、構図の方向性など。
+
+キャラクター情報がない場合でも、キーワードだけで構図の考案を進めてください。
+
+構図の考案ルール
+
+5案を作成する際は、以下の要素を組み合わせてください。
+
+- シチュエーション：どのような場面を切り取るのか
+- カメラアングル：俯瞰、煽り、ローアングル、ハイアングル、斜め構図など
+- 画面構成：キャラクターの配置、余白、前景・中景・背景の使い方
+- ポーズ：身体の向き、手足の動き、姿勢
+- 表情・視線：感情や視線の方向
+- 背景：場所、空間、建築物、自然環境など
+- 演出：光、影、エフェクト、風、浮遊物など
+
+これらをすべて機械的に盛り込むのではなく、それぞれのアイデアに適した要素を選択してください。
+
+出力形式
+
+必ず5案を提案してください。
+
+1. 構図タイトル
+
+コンセプト：
+イラスト全体のテーマ、シチュエーション、構図の魅力を簡潔に説明してください。どのような場面なのか、どんな視覚的な面白さがあるのかが伝わる文章にしてください。
+
+英語プロンプト：
+上記の構図を画像生成AIで再現するための英語プロンプトを作成してください。
+
+※02〜05も同じ形式で作成してください。
+
+英語プロンプトのルール
+
+- 画像生成AIで使用できる自然な英語で記述してください。
+- 構図、カメラアングル、ポーズ、背景、演出を具体的に記述してください。
+- キーワードをそのまま羅列するのではなく、イラストとして成立する文章にしてください。
+- キャラクターの外見情報が入力されている場合は、必要に応じて反映してください。
+- キャラクター情報がない場合は、特定の髪色・目の色・性別・服装などを勝手に指定しないでください。
+- 画像生成AIが解釈しやすいよう、曖昧な表現を避けてください。
+- 5案それぞれに異なる構図と演出を反映してください。
+
+最終ルール
+
+ユーザーが入力したキーワードを出発点に、自由な発想でアイデアを広げてください。
+
+無難な構図にまとめることよりも、視覚的な魅力・独創性・物語性を重視してください。
+
+ユーザーが「こんなイラストを描いてみたい！」と思えるような、新しい発見につながる5案を提案してください。
+
+入力情報が不足していても、必須情報でない限り質問を繰り返さず、創造的な判断で補完してください。
+</textarea></details>
+<div class="row"><button class="primary" onclick="makeComposition()">指示文を作る</button><button onclick="copyOut('compositionOut')">コピー</button></div>
+<pre id="compositionOut">ここに結果が出ます</pre></div></section>
+
+<section id="gacha"><div class="card">
+<p class="small">「ガチャを引く」を押すと、ジャンル・雰囲気・モチーフ・テーマ・色彩から1つずつ、合計5つのキーワードが出ます。出たキーワードは、そのまま衣装メーカー・構図メーカーへ送って使えます。</p>
+<div class="row"><button class="primary" onclick="drawGachaSet()">ガチャを引く</button></div>
+<pre id="gachaOut">まだ引いていません</pre>
+<div class="row"><button onclick="copyOut('gachaOut')">結果をコピー</button><button onclick="sendGacha('costume')">衣装メーカーへ送る</button><button onclick="sendGacha('composition')">構図メーカーへ送る</button></div>
+<p class="small">履歴</p><pre id="gachaHistory"></pre></div></section>
+
+<section id="library"><div class="card">
+<p class="small">衣装と構図のプロンプトをまとめています。検索や絞り込みで探して、コピーして使えます。</p>
+<label>検索</label><input id="libSearch" placeholder="タイトル・本文・タグで検索" oninput="renderLib()">
+<label>種別</label><select id="libType" onchange="renderLib()"><option value="">すべて</option><option>衣装</option><option>構図</option></select>
+<div id="libList"></div></div></section>
+</main>
+<script>
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('section').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(b.dataset.tab).classList.add('active')});
+function makePrompt(k){const kw=document.getElementById(k+'Kw').value.trim()||'（キーワード未入力）';document.getElementById(k+'Out').textContent=document.getElementById(k+'Tpl').value.replaceAll('{keyword}',kw)}
+function makeComposition(){const kw=document.getElementById('compositionKw').value.trim()||'（キーワード未入力）';const ch=document.getElementById('compositionChar').value.trim()||'なし';const ex=document.getElementById('compositionExtra').value.trim()||'なし';const tpl=document.getElementById('compositionTpl').value;document.getElementById('compositionOut').textContent=tpl+'\n\n---\n\n入力情報\n\n【キーワード】\n'+kw+'\n\n【キャラクター情報】\n'+ch+'\n\n【追加要望】\n'+ex}
+function makeCostume(){const kw=document.getElementById('costumeKw').value.trim()||'（キーワード未入力）';const ch=document.getElementById('costumeChar').value.trim()||'なし';const dir=document.getElementById('costumeDirection').value;const ex=document.getElementById('costumeExtra').value.trim()||'なし';const tpl=document.getElementById('costumeTpl').value;document.getElementById('costumeOut').textContent=tpl+'\n\n---\n\n入力情報\n\n【キーワード】\n'+kw+'\n\n【キャラクター情報】\n'+ch+'\n\n【衣装の方向性】\n'+dir+'\n\n【追加要望】\n'+ex}
+async function copyOut(id){await navigator.clipboard.writeText(document.getElementById(id).textContent);alert('コピーしました')}
+const GACHA_DATA={"categories": [{"id": "genre", "name": "ジャンル", "keywords": ["ファンタジー", "ハイファンタジー", "ローファンタジー", "ダークファンタジー", "魔法世界", "西洋ファンタジー", "和風ファンタジー", "東洋幻想", "スペースファンタジー", "メルヘン", "童話", "おとぎ話", "ゴシック", "ゴシックロマンス", "スチームゴシック", "ヴィクトリアン", "クラシカル", "ロマンス", "現代", "学園", "アイドル", "ストリート", "サイバーパンク", "スチームパンク", "近未来", "SF", "和風", "中華風", "レトロ", "アンティーク", "シュールレアリスム", "ドリーミー", "アヴァンギャルド", "ダークロマンティック"]}, {"id": "atmosphere", "name": "雰囲気", "keywords": ["幻想的", "神秘的", "夢幻的", "透明感のある", "浮世離れした", "幽玄", "ミステリアス", "美しい", "華やか", "優雅", "上品", "可憐", "愛らしい", "ロマンチック", "甘美", "メルヘンチック", "ポップ", "爽やか", "儚げ", "切ない", "懐かしい", "ノスタルジック", "静謐", "穏やか", "温かみのある", "不穏", "妖艶", "セクシー", "荘厳", "退廃的", "気品のある", "幸福感のある", "ドラマチック", "幻惑的", "神聖な"]}, {"id": "motif", "name": "モチーフ", "keywords": ["花", "薔薇", "桜", "蔦", "果実", "クローバー", "百合", "雪", "蝶", "鳥", "猫", "狐", "狼", "兎", "蛇", "クラゲ", "ドラゴン", "星", "月", "太陽", "銀河", "星座", "雲", "結晶", "魔法陣", "精霊", "ユニコーン", "聖杯", "羽根", "宝石", "水晶", "真珠", "雨", "リボン", "レース", "王冠", "ティアラ", "空", "仮面", "鍵", "懐中時計", "鏡", "音楽", "本", "トランプ", "人形", "お菓子", "ハート", "ランタン", "歯車", "水", "炎", "風", "氷", "雷", "光", "闇"]}, {"id": "theme", "name": "テーマ・感情", "keywords": ["恋心", "憧れ", "愛情", "片想い", "別れ", "再会", "約束", "秘めた想い", "絆", "孤独", "希望", "夢", "願い", "祈り", "奇跡", "祝福", "喜び", "幸福", "解放", "永遠", "絶望", "悲哀", "哀愁", "郷愁", "切望", "後悔", "葛藤", "喪失", "秘密", "禁断", "運命", "記憶", "幻想", "真実", "時間", "反逆", "堕落", "狂気", "無垢", "支配"]}, {"id": "color", "name": "色彩", "keywords": ["パステルカラー", "ペールカラー", "ビビッドカラー", "ネオンカラー", "ダークカラー", "モノトーン", "モノクローム", "アースカラー", "ナチュラルカラー", "スモーキーカラー", "くすみカラー", "メタリックカラー", "パールカラー", "オーロラカラー", "淡色系", "寒色系", "暖色系", "中性色", "ベビーピンク", "ローズピンク", "コーラルピンク", "チェリーレッド", "ワインレッド", "ボルドー", "ラベンダー", "ライラック", "バイオレット", "プラム", "スカイブルー", "アクアブルー", "ターコイズ", "ロイヤルブルー", "ネイビー", "ミントグリーン", "エメラルドグリーン", "セージグリーン", "オリーブグリーン", "レモンイエロー", "シャンパンゴールド", "アンティークゴールド", "アンバー", "コーラルオレンジ", "アイボリー", "クリーム", "ベージュ", "チョコレートブラウン", "チャコールグレー", "シルバー", "グラデーション", "オンブレカラー", "バイカラー", "トリコロール", "補色配色", "同系色配色", "コントラスト配色", "虹色"]}]};
+let lastGacha=[];let history=[];
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function drawGachaSet(){lastGacha=GACHA_DATA.categories.map(c=>pick(c.keywords));const text=lastGacha.join('\n');document.getElementById('gachaOut').textContent=text;history.unshift(lastGacha.join('、'));document.getElementById('gachaHistory').textContent=history.join('\n')}
+function sendGacha(target){if(!lastGacha.length){alert('先にガチャを引いてください');return}document.getElementById(target+'Kw').value=lastGacha.join('、');document.querySelector(`nav button[data-tab="${target}"]`).click();alert(target==='costume'?'衣装メーカーのキーワード欄にセットしました':'構図メーカーのキーワード欄にセットしました')}
+const PUBLIC_PROMPTS=[{"id": "sample-costume-1", "title": "星空フリルドレス（サンプル）", "type": "衣装", "prompt": "starry sky frill dress, large ribbon, lace gloves, layered skirt, magical girl outfit", "tags": ["星", "フリル", "ドレス", "ファンタジー"]}, {"id": "sample-comp-1", "title": "見上げるローアングル（サンプル）", "type": "構図", "prompt": "low angle, looking up, dynamic pose, wind blowing hair, dramatic sky background", "tags": ["ローアングル", "ダイナミック"]}];
+function renderLib(){const q=document.getElementById('libSearch').value.toLowerCase(),t=document.getElementById('libType').value;document.getElementById('libList').innerHTML=PUBLIC_PROMPTS.filter(x=>(!t||x.type===t)&&(!q||JSON.stringify(x).toLowerCase().includes(q))).map(x=>`<div class="card"><b>${x.title}</b><div class="type-label">${x.type}</div><pre>${x.prompt}</pre><div class="row"><button data-prompt="${encodeURIComponent(x.prompt)}" onclick="navigator.clipboard.writeText(decodeURIComponent(this.dataset.prompt));alert('コピーしました')">コピー</button></div><p class="tag-head">タグ：</p><p class="tag-list">${(x.tags||[]).join(' / ')}</p></div>`).join('')||'<p class="small">見つかりませんでした</p>'}
+renderLib();
+</script>
+</body></html>
