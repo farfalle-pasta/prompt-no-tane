@@ -1,0 +1,159 @@
+{
+  "length": [
+    { "id": "veryShort", "label": "ベリーショート" },
+    { "id": "short", "label": "ショート" },
+    { "id": "medium", "label": "ミディアム" },
+    { "id": "semiLong", "label": "セミロング" },
+    { "id": "long", "label": "ロング" },
+    { "id": "superLong", "label": "スーパーロング" }
+  ],
+  "style": [
+    {
+      "id": "veryShortCut",
+      "label": "ベリーショート",
+      "lengths": ["veryShort"]
+    },
+    {
+      "id": "shavedSides",
+      "label": "刈り上げ",
+      "lengths": ["veryShort"]
+    },
+    {
+      "id": "twoBlock",
+      "label": "ツーブロック",
+      "lengths": ["veryShort"]
+    },
+    {
+      "id": "sportsCut",
+      "label": "スポーツ刈り",
+      "lengths": ["veryShort"]
+    },
+    {
+      "id": "mash",
+      "label": "マッシュ",
+      "lengths": ["short"]
+    },
+    {
+      "id": "shortBob",
+      "label": "ショートボブ",
+      "lengths": ["short"]
+    },
+    {
+      "id": "bob",
+      "label": "ボブ",
+      "lengths": ["medium"]
+    },
+    {
+      "id": "wolfCut",
+      "label": "ウルフ",
+      "lengths": ["short", "medium"]
+    },
+    {
+      "id": "pixieCut",
+      "label": "ピクシーカット",
+      "lengths": ["short"]
+    },
+    {
+      "id": "flippedOut",
+      "label": "外ハネ",
+      "lengths": ["short"]
+    },
+    {
+      "id": "looseHair",
+      "label": "下ろし髪",
+      "lengths": ["semiLong", "long", "superLong"]
+    },
+    {
+      "id": "ponytail",
+      "label": "ポニーテール",
+      "lengths": ["semiLong", "long", "superLong"]
+    },
+    {
+      "id": "twinTails",
+      "label": "ツインテール",
+      "lengths": ["semiLong", "long", "superLong"]
+    },
+    {
+      "id": "halfUp",
+      "label": "ハーフアップ",
+      "lengths": ["medium", "semiLong", "long", "superLong"]
+    },
+    {
+      "id": "sideTail",
+      "label": "サイドテール",
+      "lengths": ["medium", "semiLong", "long", "superLong"]
+    },
+    {
+      "id": "layeredCut",
+      "label": "レイヤーカット",
+      "lengths": ["medium"]
+    },
+    {
+      "id": "bun",
+      "label": "お団子",
+      "lengths": ["medium", "semiLong", "long", "superLong"]
+    },
+    {
+      "id": "shortTwinTails",
+      "label": "短いツインテール",
+      "lengths": ["medium"]
+    },
+    {
+      "id": "braid",
+      "label": "三つ編み",
+      "lengths": ["semiLong", "long", "superLong"]
+    },
+    {
+      "id": "halfTwin",
+      "label": "ハーフツイン",
+      "lengths": ["semiLong", "long", "superLong"]
+    },
+    {
+      "id": "lowPonytail",
+      "label": "ローポニーテール",
+      "lengths": ["semiLong", "long", "superLong"]
+    },
+    {
+      "id": "lowTwinTails",
+      "label": "ローツインテール",
+      "lengths": ["semiLong", "long", "superLong"]
+    }
+  ],
+  "bangs": [
+    { "id": "bluntBangs", "label": "ぱっつん" },
+    { "id": "seeThroughBangs", "label": "シースルー" },
+    { "id": "diagonalBangs", "label": "斜め前髪" },
+    { "id": "centerPart", "label": "センター分け" },
+    { "id": "sevenThreePart", "label": "七三分け" },
+    { "id": "slickedBack", "label": "オールバック" },
+    { "id": "sweptUpBangs", "label": "かき上げ前髪" },
+    { "id": "mShapedBangs", "label": "M字前髪" },
+    { "id": "asymmetricBangs", "label": "アシンメトリー" },
+    { "id": "oneEyeCovered", "label": "片目隠れ" },
+    { "id": "bothEyesCovered", "label": "両目隠れ" },
+    { "id": "aboveEyebrows", "label": "オン眉" },
+    { "id": "longBangs", "label": "長い前髪" },
+    { "id": "airIntake", "label": "エアインテーク" },
+    { "id": "messyBangs", "label": "無造作前髪" }
+  ],
+  "texture": [
+    { "id": "straight", "label": "ストレート" },
+    { "id": "looseWave", "label": "ゆるいウェーブ" },
+    { "id": "strongWave", "label": "強いウェーブ" },
+    { "id": "kusege", "label": "くせ毛" },
+    { "id": "fluffy", "label": "ふわふわ" },
+    { "id": "silky", "label": "さらさら" },
+    { "id": "stiffStraight", "label": "硬く直線的" },
+    { "id": "definedStrands", "label": "束感のある髪" },
+    { "id": "fineHair", "label": "軟毛" },
+    { "id": "nekoge", "label": "猫毛" }
+  ],
+  "baseColor": { "source": "data/colors.json" },
+  "specialColor": [
+    { "id": "solid", "label": "単色", "weight": 40 },
+    { "id": "innerColor", "label": "インナーカラー", "weight": 20 },
+    { "id": "meshColor", "label": "メッシュ", "weight": 20 },
+    { "id": "gradation", "label": "グラデーション", "weight": 20 }
+  ],
+  "extraColor": { "source": "data/colors.json" }
+}

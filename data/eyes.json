@@ -1,0 +1,52 @@
+{
+  "shape": [
+    { "id": "roundEyes", "label": "丸目" },
+    { "id": "almondEyes", "label": "アーモンドアイ" },
+    { "id": "upturnedEyes", "label": "つり目" },
+    { "id": "downturnedEyes", "label": "たれ目" },
+    { "id": "elongatedEyes", "label": "切れ長" },
+    { "id": "halfClosedEyes", "label": "半目" },
+    { "id": "jitoEyes", "label": "ジト目" },
+    { "id": "catEyes", "label": "猫目" },
+    { "id": "narrowEyes", "label": "細目" },
+    { "id": "sanpakuEyes", "label": "三白眼" },
+    { "id": "yonpakuEyes", "label": "四白眼" },
+    { "id": "sleepyEyes", "label": "眠たげな目" },
+    { "id": "itoEyes", "label": "糸目" }
+  ],
+  "baseColor": { "source": "data/colors.json" },
+  "specialColor": [
+    { "id": "solid", "label": "単色", "weight": 60 },
+    { "id": "oddEye", "label": "オッドアイ", "weight": 20 },
+    { "id": "gradation", "label": "グラデーション", "weight": 10 },
+    { "id": "bicolor", "label": "バイカラー", "weight": 10 }
+  ],
+  "extraColor": { "source": "data/colors.json" },
+  "pupil": [
+    { "id": "round", "label": "丸型", "weight": 50 },
+    { "id": "vertical", "label": "縦長", "weight": 5 },
+    { "id": "horizontal", "label": "横長", "weight": 5 },
+    { "id": "heart", "label": "ハート型", "weight": 5 },
+    { "id": "star", "label": "星型", "weight": 5 },
+    { "id": "diamond", "label": "ひし形", "weight": 5 },
+    { "id": "cross", "label": "十字型", "weight": 5 },
+    { "id": "xShape", "label": "バツ型", "weight": 5 },
+    { "id": "sparkle", "label": "キラキラ型", "weight": 5 },
+    { "id": "spiral", "label": "うずまき型", "weight": 5 },
+    { "id": "noPupil", "label": "瞳孔なし", "weight": 5 }
+  ],
+  "eyelashes": [
+    { "id": "normal", "label": "普通", "weight": 40 },
+    { "id": "subtle", "label": "控えめ", "weight": 15 },
+    { "id": "long", "label": "長い", "weight": 15 },
+    { "id": "thick", "label": "ふさふさ", "weight": 10 },
+    { "id": "prominentLower", "label": "下まつ毛が目立つ", "weight": 10 },
+    { "id": "sameAsHairColor", "label": "髪色と同じ色", "weight": 10 }
+  ],
+  "effect": [
+    { "id": "noEffect", "label": "特殊効果なし", "weight": 60 },
+    { "id": "noHighlight", "label": "ハイライトなし", "weight": 20 },
+    { "id": "glowing", "label": "発光する瞳", "weight": 10 },
+    { "id": "blackSclera", "label": "黒い白目", "weight": 10 }
+  ]
+}
