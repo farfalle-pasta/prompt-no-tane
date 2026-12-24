@@ -1,0 +1,68 @@
+{
+  "height": [
+    { "id": "veryLow", "label": "かなり低い", "weight": 10 },
+    { "id": "low", "label": "低め", "weight": 20 },
+    { "id": "standard", "label": "標準", "weight": 40 },
+    { "id": "high", "label": "高め", "weight": 20 },
+    { "id": "veryHigh", "label": "かなり高い", "weight": 10 }
+  ],
+  "build": [
+    { "id": "delicate", "label": "華奢", "weight": 10 },
+    { "id": "slim", "label": "細身", "weight": 20 },
+    { "id": "standardBuild", "label": "標準", "weight": 30 },
+    { "id": "toned", "label": "引き締まった体型", "weight": 10 },
+    { "id": "muscular", "label": "筋肉質", "weight": 10 },
+    { "id": "sturdy", "label": "がっしり", "weight": 10 },
+    { "id": "plump", "label": "ふっくら", "weight": 10 }
+  ],
+  "skin": {
+    "groups": [
+      { "id": "human", "label": "人間系" },
+      { "id": "nonHuman", "label": "非人間系" }
+    ],
+    "groupWeights": {
+      "human": { "human": 100, "nonHuman": 0 },
+      "fantasy": { "human": 80, "nonHuman": 20 },
+      "demiHuman": { "human": 80, "nonHuman": 20 },
+      "personification": { "human": 80, "nonHuman": 20 }
+    },
+    "candidates": [
+      { "id": "fair", "label": "色白", "group": "human" },
+      { "id": "standardSkin", "label": "標準", "group": "human" },
+      { "id": "tan", "label": "小麦色", "group": "human" },
+      { "id": "brown", "label": "褐色", "group": "human" },
+      { "id": "darkBrown", "label": "濃褐色", "group": "human" },
+      { "id": "pureWhite", "label": "純白", "group": "nonHuman" },
+      { "id": "gray", "label": "灰色", "group": "nonHuman" },
+      { "id": "black", "label": "黒色", "group": "nonHuman" },
+      { "id": "red", "label": "赤", "group": "nonHuman" },
+      { "id": "pink", "label": "ピンク", "group": "nonHuman" },
+      { "id": "blue", "label": "青", "group": "nonHuman" },
+      { "id": "lightBlue", "label": "水色", "group": "nonHuman" },
+      { "id": "purple", "label": "紫", "group": "nonHuman" },
+      { "id": "green", "label": "緑", "group": "nonHuman" }
+    ]
+  },
+  "face": [
+    { "id": "cute", "label": "可愛らしい" },
+    { "id": "beautiful", "label": "美しい" },
+    { "id": "refined", "label": "端正" },
+    { "id": "dignified", "label": "凛々しい" },
+    { "id": "androgynous", "label": "中性的" },
+    { "id": "youthful", "label": "幼い" },
+    { "id": "mature", "label": "大人びた" },
+    { "id": "plain", "label": "素朴" }
+  ],
+  "extraFeature": [
+    { "id": "noFeature", "label": "特徴なし", "weight": 40 },
+    { "id": "mole", "label": "ほくろ", "weight": 10 },
+    { "id": "freckles", "label": "そばかす", "weight": 10 },
+    { "id": "scar", "label": "傷跡", "weight": 10 },
+    { "id": "yaeba", "label": "八重歯", "weight": 10 },
+    { "id": "tattoo", "label": "タトゥー", "weight": 5 },
+    { "id": "maroBrows", "label": "まろ眉", "weight": 5 },
+    { "id": "jaggedTeeth", "label": "ギザ歯", "weight": 5 },
+    { "id": "thickBrows", "label": "太眉", "weight": 5 }
+  ],
+  "speciesFeature": { "source": "data/species.json", "field": "feature" }
+}

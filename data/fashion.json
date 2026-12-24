@@ -1,0 +1,78 @@
+{
+  "genre": [
+    { "id": "casual", "label": "カジュアル" },
+    { "id": "street", "label": "ストリート" },
+    { "id": "sporty", "label": "スポーティー" },
+    { "id": "preppy", "label": "プレッピー" },
+    { "id": "girly", "label": "ガーリー" },
+    { "id": "gothic", "label": "ゴシック" },
+    { "id": "lolita", "label": "ロリータ" },
+    { "id": "rococo", "label": "ロココ" },
+    { "id": "victorian", "label": "ヴィクトリアン" },
+    { "id": "retro", "label": "レトロ" },
+    { "id": "elegant", "label": "エレガント" },
+    { "id": "mode", "label": "モード" },
+    { "id": "suitStyle", "label": "スーツスタイル" },
+    { "id": "military", "label": "ミリタリー" },
+    { "id": "punk", "label": "パンク" },
+    { "id": "visualKei", "label": "ヴィジュアル系" },
+    { "id": "cyber", "label": "サイバー" },
+    { "id": "subculture", "label": "サブカル" },
+    { "id": "bohemian", "label": "ボヘミアン" },
+    { "id": "idol", "label": "アイドル" }
+  ],
+  "world": [
+    { "id": "modern", "label": "現代" },
+    { "id": "medievalEurope", "label": "中世ヨーロッパ" },
+    { "id": "earlyModernEurope", "label": "近世ヨーロッパ" },
+    { "id": "japanese", "label": "和風" },
+    { "id": "chinese", "label": "中華風" },
+    { "id": "arabian", "label": "アラビアン" },
+    { "id": "fantasy", "label": "ファンタジー" },
+    { "id": "darkFantasy", "label": "ダークファンタジー" },
+    { "id": "steampunk", "label": "スチームパンク" },
+    { "id": "nearFutureSf", "label": "近未来・SF" },
+    { "id": "fairyTale", "label": "メルヘン" },
+    { "id": "modernRetro", "label": "近代レトロ" }
+  ],
+  "silhouette": [
+    { "id": "tight", "label": "タイト" },
+    { "id": "aLine", "label": "Aライン" },
+    { "id": "iLine", "label": "Iライン" },
+    { "id": "xLine", "label": "Xライン" },
+    { "id": "oversized", "label": "オーバーサイズ" },
+    { "id": "voluminous", "label": "ボリューミー" },
+    { "id": "asymmetric", "label": "アシンメトリー" },
+    { "id": "layered", "label": "レイヤード" }
+  ],
+  "mainColor": { "source": "data/colors.json" },
+  "subColor": { "source": "data/colors.json" },
+  "accentColor": {
+    "presence": [
+      { "id": "withColor", "label": "カラーあり", "weight": 50 },
+      { "id": "noColor", "label": "なし", "weight": 50 }
+    ],
+    "source": "data/colors.json"
+  },
+  "decorationType": [
+    { "id": "noDecoration", "label": "装飾なし", "weight": 12 },
+    { "id": "ribbon", "label": "リボン", "weight": 8 },
+    { "id": "frill", "label": "フリル", "weight": 8 },
+    { "id": "lace", "label": "レース", "weight": 8 },
+    { "id": "embroidery", "label": "刺繍", "weight": 8 },
+    { "id": "jewelBijou", "label": "宝石・ビジュー", "weight": 8 },
+    { "id": "chain", "label": "チェーン", "weight": 8 },
+    { "id": "beltBuckle", "label": "ベルト・バックル", "weight": 8 },
+    { "id": "metalDecoration", "label": "金属装飾", "weight": 8 },
+    { "id": "fur", "label": "ファー", "weight": 8 },
+    { "id": "feather", "label": "羽根", "weight": 8 },
+    { "id": "beadsPearl", "label": "ビーズ・パール", "weight": 8 }
+  ],
+  "decorationAmount": [
+    { "id": "simple", "label": "シンプル", "weight": 20 },
+    { "id": "subtle", "label": "控えめ", "weight": 20 },
+    { "id": "standard", "label": "標準", "weight": 30 },
+    { "id": "glamorous", "label": "華やか", "weight": 20 },
+    { "id": "luxurious", "label": "豪華", "weight": 10 }
+  ]
+}
