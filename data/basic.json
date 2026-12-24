@@ -1,0 +1,12 @@
+{
+  "appearance": [
+    { "id": "masculine", "label": "男性的", "weight": 40 },
+    { "id": "feminine", "label": "女性的", "weight": 40 },
+    { "id": "androgynous", "label": "中性的", "weight": 20 }
+  ],
+  "age": [
+    { "id": "youth", "label": "少年・少女", "ageRange": "10〜17歳", "weight": 25 },
+    { "id": "youngAdult", "label": "青年", "ageRange": "18〜29歳", "weight": 50 },
+    { "id": "adult", "label": "成人", "ageRange": "30〜45歳", "weight": 25 }
+  ]
+}
