@@ -99,3 +99,65 @@ pre{margin:16px 0 0;white-space:pre-wrap;word-break:break-word;overflow-wrap:any
   input,select,textarea{font-size:15px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* random character maker */
+@media (max-width:639px){
+  nav button:last-child:nth-child(odd){grid-column:1/-1}
+}
+#random{padding-bottom:92px}
+#random .card>label:first-child{margin-top:0}
+#random .field-desc{margin:0 0 8px}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:disabled:hover{background:#fff}
+button.primary:disabled:hover{background:var(--accent)}
+button:disabled:active{transform:none}
+
+/* how to use */
+.howto-list{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:14px}
+.howto-list li{display:flex;gap:12px;align-items:flex-start}
+.howto-icon{flex:none;width:42px;height:42px;border:1px solid var(--line);border-radius:12px;
+  background:#fff;display:grid;place-items:center;color:var(--brown)}
+.howto-icon svg{width:21px;height:21px}
+.howto-list b{color:var(--ink);font-size:14px}
+.howto-list p{margin:2px 0 0;font-size:13px;line-height:1.7}
+
+/* category / item */
+.rm-cat-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rm-cat-head h2{margin:0;font-size:17px;color:var(--ink);font-weight:700}
+.rm-cat-actions{display:flex;gap:8px;flex:none}
+.icon-btn{flex:none;width:46px;min-height:46px;padding:0;display:grid;place-items:center;border-radius:14px;color:var(--brown)}
+.icon-btn svg{width:21px;height:21px}
+.rm-cat-toggle svg{transition:transform .15s}
+.rm-category.collapsed .rm-cat-body{display:none}
+.rm-category.collapsed .rm-cat-toggle svg{transform:rotate(-90deg)}
+.rm-item{margin-top:18px}
+.rm-item-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:28px}
+.rm-item-head label{margin:0}
+.rm-item-row{display:flex;gap:8px;margin-top:6px}
+.rm-item-row input{flex:1 1 auto;min-width:0;width:auto}
+.rm-standard{flex:none;min-height:46px;padding:10px 12px;font-size:13px;border-radius:14px;white-space:nowrap}
+
+/* ON/OFF switch */
+.switch{position:relative;display:inline-flex;flex:none;cursor:pointer;margin:0}
+.switch input{position:absolute;opacity:0;width:46px;height:26px;margin:0;cursor:pointer}
+.switch-track{position:relative;width:46px;height:26px;border-radius:999px;background:#E8D8DC;
+  transition:background .15s;flex:none}
+.switch-track::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;
+  background:#fff;box-shadow:var(--shadow-sm);transition:transform .15s}
+.switch input:checked+.switch-track,.switch-track.demo-on{background:var(--accent)}
+.switch input:checked+.switch-track::after,.switch-track.demo-on::after{transform:translateX(20px)}
+.switch input:disabled{cursor:not-allowed}
+.switch input:disabled+.switch-track{opacity:.55}
+.switch input:focus-visible+.switch-track{outline:3px solid rgba(230,140,171,.55);outline-offset:2px}
+
+/* locked / OFF states (behavior comes in a later step) */
+.rm-item.locked .rm-lock{background:var(--rose);border-color:var(--mauve);color:var(--ink)}
+.rm-item.locked input[type="text"]{background:var(--beige);border-color:var(--rose-deep)}
+.rm-item.is-off input[type="text"]{opacity:.45;background:#F3ECEA}
+.rm-item.is-off .rm-item-head>label:first-child{color:#A58593}
+
+/* fixed draw-all bar (visible only while the random tab section is active) */
+.random-fixed-bar{position:fixed;left:0;right:0;bottom:0;z-index:20;
+  padding:12px 18px calc(12px + env(safe-area-inset-bottom));
+  background:linear-gradient(to top,var(--ivory) 75%,rgba(255,246,242,0))}
+.random-fixed-bar button{display:block;width:min(724px,100%);margin:0 auto;min-height:52px;font-size:16px}

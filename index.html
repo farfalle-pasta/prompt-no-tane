@@ -17,6 +17,7 @@
 <button data-tab="composition">構図メーカー</button>
 <button data-tab="gacha">キーワードガチャ</button>
 <button data-tab="library">プロンプト置き場</button>
+<button data-tab="random">キャラクターガチャ</button>
 </nav>
 <main>
 <section id="costume" class="active"><div class="card">
@@ -245,9 +246,40 @@
 <label>検索</label><input id="libSearch" placeholder="タイトル・本文・タグで検索" oninput="renderLib()">
 <label>種別</label><select id="libType" onchange="renderLib()"><option value="">すべて</option><option>衣装</option><option>構図</option></select>
 <div id="libList"></div></div></section>
+
+<section id="random">
+<div class="card">
+<p class="small">外見や衣装をランダムに抽選して、オリジナルキャラクターを作れます。抽選結果は自由に編集でき、AIに渡すことでキャラクターデザインと画像生成用プロンプトを作成できます。</p>
+<details class="howto" open>
+<summary>使い方</summary>
+<ul class="howto-list">
+<li><span class="howto-icon" data-icon="dice"></span><div><b>抽選</b><p>項目の内容をランダムに変更します。全項目・カテゴリ単位・項目単位で抽選できます。</p></div></li>
+<li><span class="howto-icon" data-icon="lock"></span><div><b>ロック</b><p>お気に入りの設定を固定し、再抽選による変更を防ぎます。空欄のままロックすると、その項目の決定をAIに任せられます。</p></div></li>
+<li><span class="howto-icon" data-icon="switch"></span><div><b>ON/OFF</b><p>特殊カラーや装飾など、任意の要素を使用するか切り替えます。OFFにした要素は抽選されず、AIにも追加されません。</p></div></li>
+<li><span class="howto-icon" data-icon="pencil"></span><div><b>自由編集</b><p>抽選結果を好きな内容に書き換えられます。抽選候補にない内容も入力できます。</p></div></li>
+<li><span class="howto-icon" data-icon="copy"></span><div><b>コピー</b><p>抽選結果と指示文をコピーして、ChatGPTなどのAIに貼り付けることで、キャラクターデザインと画像生成用プロンプトを作成できます。</p></div></li>
+</ul>
+</details>
+</div>
+<div id="randomCategories"></div>
+<div class="card">
+<label for="randomNg">NG設定（任意）</label>
+<p class="small field-desc">AIによるデザインで避けたい要素を入力してください。サイト内の抽選候補を除外する機能ではありません。</p>
+<textarea id="randomNg" style="min-height:90px"></textarea>
+<label for="randomExtra">追加要望（任意）</label>
+<p class="small field-desc">衣装のモチーフやキャラクターの性別など、AIに反映してほしい内容を自由に入力してください。</p>
+<textarea id="randomExtra" style="min-height:90px"></textarea>
+<div class="row">
+<button class="primary" id="randomCopyAll" disabled>指示文＋抽選結果をコピー</button>
+<button id="randomCopyResult" disabled>抽選結果のみコピー</button>
+</div>
+</div>
+<div class="random-fixed-bar"><button class="primary" id="randomDrawAll" disabled>全項目抽選</button></div>
+</section>
 </main>
 <script src="js/main.js"></script>
 <script src="js/makers.js"></script>
 <script src="js/gacha.js"></script>
 <script src="js/library.js"></script>
+<script src="js/random-maker.js"></script>
 </body></html>
