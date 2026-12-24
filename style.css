@@ -161,3 +161,6 @@ button:disabled:active{transform:none}
   padding:12px 18px calc(12px + env(safe-area-inset-bottom));
   background:linear-gradient(to top,var(--ivory) 75%,rgba(255,246,242,0))}
 .random-fixed-bar button{display:block;width:min(724px,100%);margin:0 auto;min-height:52px;font-size:16px}
+.howto-icon .switch-track{width:34px;height:20px}
+.howto-icon .switch-track::after{width:14px;height:14px}
+.howto-icon .switch-track.demo-on::after{transform:translateX(14px)}
