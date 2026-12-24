@@ -1,6 +1,6 @@
 // ランダムキャラクターメーカー
 // STEP1: 画面構成 / STEP5: 基本抽選・手動編集 / STEP6: ロック・ON/OFF
-// STEP7: 条件付き抽選・依存関係 / コピー（STEP8）は未実装。
+// STEP7: 条件付き抽選・依存関係 / STEP8: コピー機能・AI向け指示文
 // カテゴリと項目はこの定義から生成し、抽選候補は data/ のJSONから読み込む。
 
 const RM_ICONS = {
@@ -593,6 +593,87 @@ function rmAfterItemChange(key, opts) {
   rmSyncConditions(opts.pending);
 }
 
+// ===== STEP8: コピー機能 =====
+
+// 現在の状態から抽選結果テキストを生成する。状態自体は変更しない。
+// 条件による無効化は項目ごと省略（ユーザーOFFと重なっても省略）、
+// ユーザーOFFは「使用しない」、空欄は「AIにお任せ」、それ以外は入力内容そのまま。
+function rmBuildResultText() {
+  const lines = [];
+  RM_CATEGORIES.forEach(cat => {
+    lines.push('【' + cat.label + '】');
+    cat.items.forEach(item => {
+      const key = cat.id + '-' + item.id;
+      const state = RM_STATE[key];
+      if (state.disabledByCondition) return;
+      let value;
+      if (!state.enabled) {
+        value = '使用しない';
+      } else {
+        const current = rmValue(key);
+        value = current.trim() === '' ? 'AIにお任せ' : current;
+      }
+      lines.push(item.label + '：' + value);
+    });
+    lines.push('');
+  });
+  const ng = document.getElementById('randomNg').value;
+  const extra = document.getElementById('randomExtra').value;
+  lines.push('【NG設定】');
+  lines.push(ng.trim() === '' ? 'なし' : ng);
+  lines.push('');
+  lines.push('【追加要望】');
+  lines.push(extra.trim() === '' ? 'なし' : extra);
+  return lines.join('\n');
+}
+
+// 未確定の手動編集がある項目（入力したがchangeがまだ発火していない）
+let rmUncommittedKey = null;
+
+// 編集中の項目があれば、コピー前に手動編集の確定処理を完了させる。
+// ボタンを押すとフォーカスが移るため、activeElementではなく未確定の記録で判定する。
+function rmCommitFocusedInput() {
+  if (rmUncommittedKey) {
+    const key = rmUncommittedKey;
+    rmUncommittedKey = null;
+    rmCommitManualInput(key);
+  }
+}
+
+async function rmCopyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    alert('コピーしました');
+    return;
+  } catch (e) {
+    // Clipboard APIが使えない環境向けのフォールバック
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const copied = document.execCommand('copy');
+      ta.remove();
+      if (!copied) throw new Error('copy failed');
+      alert('コピーしました');
+    } catch (e2) {
+      alert('コピーに失敗しました。');
+    }
+  }
+}
+
+function rmCopyAll() {
+  rmCommitFocusedInput();
+  const tpl = document.getElementById('randomTpl').value;
+  rmCopyText(tpl.replace(/\s+$/, '') + '\n\n' + rmBuildResultText());
+}
+function rmCopyResult() {
+  rmCommitFocusedInput();
+  rmCopyText(rmBuildResultText());
+}
+
 // ===== STEP6: ロック・ON/OFF =====
 
 // 項目ごとのDOM要素（ボタン接続時に登録する）
@@ -666,7 +747,8 @@ function rmToggleCategoryLock(catId) {
 function rmEnableDrawButtons() {
   document.querySelectorAll(
     '#random .rm-draw, #random .rm-cat-draw, #random .rm-standard, #randomDrawAll,'
-    + ' #random .rm-lock, #random .rm-cat-lock, #random .switch input')
+    + ' #random .rm-lock, #random .rm-cat-lock, #random .switch input,'
+    + ' #randomCopyAll, #randomCopyResult')
     .forEach(btn => { btn.disabled = false; });
   Object.keys(RM_STATE).forEach(rmRefreshItem);
 }
@@ -708,14 +790,22 @@ document.querySelectorAll('#random .rm-item').forEach(el => {
       }
     };
   }
-  rmInput(key).addEventListener('input', () => { if (RM_DATA) rmSyncManualInput(key); });
-  rmInput(key).addEventListener('change', () => rmCommitManualInput(key));
+  rmInput(key).addEventListener('input', () => {
+    if (RM_DATA) rmSyncManualInput(key);
+    rmUncommittedKey = key;
+  });
+  rmInput(key).addEventListener('change', () => {
+    if (rmUncommittedKey === key) rmUncommittedKey = null;
+    rmCommitManualInput(key);
+  });
 });
 document.querySelectorAll('#random .rm-category').forEach(el => {
   el.querySelector('.rm-cat-draw').onclick = () => rmDrawCategory(el.dataset.category);
   el.querySelector('.rm-cat-lock').onclick = () => rmToggleCategoryLock(el.dataset.category);
 });
 document.getElementById('randomDrawAll').onclick = rmDrawAll;
+document.getElementById('randomCopyAll').onclick = rmCopyAll;
+document.getElementById('randomCopyResult').onclick = rmCopyResult;
 
 // 競合などの通知表示欄
 const rmWarningEl = document.createElement('p');
