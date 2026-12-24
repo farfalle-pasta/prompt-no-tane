@@ -1,6 +1,6 @@
 // ランダムキャラクターメーカー
 // STEP1: 画面構成 / STEP5: 基本抽選・手動編集 / STEP6: ロック・ON/OFF
-// 条件による無効化・依存関係の詳細制御（STEP7）、コピー（STEP8）は未実装。
+// STEP7: 条件付き抽選・依存関係 / コピー（STEP8）は未実装。
 // カテゴリと項目はこの定義から生成し、抽選候補は data/ のJSONから読み込む。
 
 const RM_ICONS = {
@@ -71,7 +71,7 @@ function rmItemHtml(cat, item) {
     + '<div class="rm-item-row"><input type="text" id="' + id + '" autocomplete="off">'
     + drawButton
     + '<button type="button" class="icon-btn rm-lock" disabled title="ロック" aria-label="' + item.label + 'をロック">' + RM_ICONS.lock + '</button>'
-    + '</div></div>';
+    + '</div><p class="rm-note" hidden></p></div>';
 }
 
 function rmCategoryHtml(cat) {
@@ -115,12 +115,14 @@ const RM_DATA_FILES = {
 };
 let RM_DATA = null;
 
-// 項目の状態。locked（STEP6）/ enabled＝ON/OFF（STEP6）/ disabledByCondition（STEP7で使う）。
+// 項目の状態。locked（STEP6）/ enabled＝ユーザーによるON/OFF（STEP6）/
+// disabledByCondition＋disableReason＝条件による無効化（STEP7）。ON/OFFとは別に管理する。
 // basic-species の状態には categoryId（大分類id）も持たせる。
 const RM_STATE = {};
 RM_CATEGORIES.forEach(cat => cat.items.forEach(item => {
   RM_STATE[cat.id + '-' + item.id] = {
-    value: '', candidateId: null, locked: false, enabled: true, disabledByCondition: false
+    value: '', candidateId: null, locked: false, enabled: true,
+    disabledByCondition: false, disableReason: ''
   };
 }));
 
@@ -150,10 +152,10 @@ function rmDrawColor(excludeValues) {
   const list = RM_DATA.colors.colors.filter(c => !excludeValues.includes(c.label));
   return rmDrawFrom(list, false);
 }
-// 他項目の色を除外条件として集める。OFFの項目の保存値は現在の設定値として扱わない。
+// 他項目の色を除外条件として集める。OFF・条件無効化中の項目の保存値は現在の設定値として扱わない。
 // ロック中の値は現在の設定値として参照する。
 function rmColorExclusions(keys) {
-  return keys.filter(k => RM_STATE[k].enabled).map(k => rmValue(k).trim());
+  return keys.filter(k => rmIsUsable(k)).map(k => rmValue(k).trim());
 }
 
 // 種族の表示名（亜人・擬人化は接尾辞を付ける）と、入力値からの解決
@@ -178,7 +180,7 @@ function rmResolveSpecies(value) {
 // 種族固有の身体的特徴へ標準設定を適用する。適用できない場合は既存値を変更しない。
 function rmApplyStandardFeature(silent) {
   const featureState = RM_STATE['body-speciesFeature'];
-  if (featureState.locked || !featureState.enabled) return false;
+  if (featureState.locked || !rmIsUsable('body-speciesFeature')) return false;
   const resolved = rmResolveSpecies(rmValue('basic-species'));
   if (!resolved) {
     if (!silent) alert('現在の種族が登録済みの種族と一致しないため、標準設定を適用できません。');
@@ -191,7 +193,12 @@ function rmApplyStandardFeature(silent) {
 // 項目ごとの抽選処理。戻り値は {value, candidateId}、nullの場合は変更しない。
 const RM_DRAWERS = {
   'basic-species': function () {
-    const category = rmPickWeighted(RM_DATA.species.categories);
+    let categories = RM_DATA.species.categories;
+    // 非人間系の肌色がロックされている場合は、人間を抽選候補から除外する
+    if (RM_STATE['body-skin'].locked && rmSkinGroup(rmValue('body-skin')) === 'nonHuman') {
+      categories = categories.filter(c => c.id !== 'human');
+    }
+    const category = rmPickWeighted(categories);
     const species = rmPickUniform(category.species);
     return {
       value: rmSpeciesDisplayLabel(category, species),
@@ -203,16 +210,49 @@ const RM_DRAWERS = {
   'basic-appearance': () => rmDrawFrom(RM_DATA.basic.appearance, true),
   'basic-age': () => rmDrawFrom(RM_DATA.basic.age, true),
 
-  'hair-length': () => rmDrawFrom(RM_DATA.hair.length, false),
-  'hair-style': function () {
-    const length = RM_DATA.hair.length.find(x => x.label === rmValue('hair-length').trim());
-    const list = length
-      ? RM_DATA.hair.style.filter(s => s.lengths.includes(length.id))
-      : RM_DATA.hair.style;
+  'hair-length': function () {
+    let list = RM_DATA.hair.length;
+    // ロック中の髪型・前髪と両立する長さだけを抽選対象にする
+    if (RM_STATE['hair-style'].locked) {
+      const style = RM_DATA.hair.style.find(x => x.label === rmValue('hair-style').trim());
+      if (style) list = list.filter(x => style.lengths.includes(x.id));
+    }
+    if (RM_STATE['hair-bangs'].locked) {
+      const bangs = RM_DATA.hair.bangs.find(x => x.label === rmValue('hair-bangs').trim());
+      if (bangs) {
+        list = list.filter(x =>
+          !(RM_HAIR_RULES.bangsExcludedByLength[x.id] || []).includes(bangs.id));
+      }
+    }
+    if (list.length === 0) return { conflict: true };
     return rmDrawFrom(list, false);
   },
-  'hair-bangs': () => rmDrawFrom(RM_DATA.hair.bangs, false),
-  'hair-texture': () => rmDrawFrom(RM_DATA.hair.texture, false),
+  'hair-style': function () {
+    const length = RM_DATA.hair.length.find(x => x.label === rmValue('hair-length').trim());
+    let list = length
+      ? RM_DATA.hair.style.filter(s => s.lengths.includes(length.id))
+      : RM_DATA.hair.style;
+    // ロック中の髪質と両立しない髪型を除外する
+    if (RM_STATE['hair-texture'].locked) {
+      const texture = RM_DATA.hair.texture.find(x => x.label === rmValue('hair-texture').trim());
+      if (texture) {
+        list = list.filter(s =>
+          !(RM_HAIR_RULES.textureExcludedByStyle[s.id] || []).includes(texture.id));
+      }
+    }
+    if (list.length === 0) return { conflict: true };
+    return rmDrawFrom(list, false);
+  },
+  'hair-bangs': function () {
+    const length = RM_DATA.hair.length.find(x => x.label === rmValue('hair-length').trim());
+    const excluded = length ? (RM_HAIR_RULES.bangsExcludedByLength[length.id] || []) : [];
+    return rmDrawFrom(RM_DATA.hair.bangs.filter(x => !excluded.includes(x.id)), false);
+  },
+  'hair-texture': function () {
+    const style = RM_DATA.hair.style.find(x => x.label === rmValue('hair-style').trim());
+    const excluded = style ? (RM_HAIR_RULES.textureExcludedByStyle[style.id] || []) : [];
+    return rmDrawFrom(RM_DATA.hair.texture.filter(x => !excluded.includes(x.id)), false);
+  },
   'hair-baseColor': () => rmDrawColor(rmColorExclusions(['hair-extraColor'])),
   'hair-specialColor': () => rmDrawFrom(RM_DATA.hair.specialColor, true),
   'hair-extraColor': () => rmDrawColor(rmColorExclusions(['hair-baseColor'])),
@@ -259,22 +299,31 @@ const RM_DRAWERS = {
   'outfit-decorationAmount': () => rmDrawFrom(RM_DATA.fashion.decorationAmount, true)
 };
 
-function rmDrawItem(key) {
+// pending: この一括抽選で後から抽選される項目（依存調整で二重に抽選しないため）
+function rmDrawItem(key, pending) {
   const state = RM_STATE[key];
-  if (state.locked || !state.enabled) return;
+  if (state.locked || !rmIsUsable(key)) return;
   const result = RM_DRAWERS[key]();
+  if (result && result.conflict) {
+    rmWarn('ロック中の項目との競合のため、抽選できませんでした。');
+    return;
+  }
   if (result) {
     const extra = result.categoryId ? { categoryId: result.categoryId } : {};
     rmSetItem(key, result.value, result.candidateId, extra);
     if (result.after) result.after();
   }
+  rmAfterItemChange(key, { manual: false, pending: pending || new Set() });
 }
 function rmDrawCategory(catId) {
   const cat = RM_CATEGORIES.find(c => c.id === catId);
-  cat.items.forEach(item => rmDrawItem(cat.id + '-' + item.id));
+  const keys = cat.items.map(item => catId + '-' + item.id);
+  keys.forEach((key, i) => rmDrawItem(key, new Set(keys.slice(i + 1))));
 }
 function rmDrawAll() {
-  RM_CATEGORIES.forEach(cat => rmDrawCategory(cat.id));
+  const keys = [];
+  RM_CATEGORIES.forEach(cat => cat.items.forEach(item => keys.push(cat.id + '-' + item.id)));
+  keys.forEach((key, i) => rmDrawItem(key, new Set(keys.slice(i + 1))));
 }
 
 // 手動編集の同期：入力値を正式な設定値として保持し、候補と一致すればidを対応付ける
@@ -312,7 +361,7 @@ function rmCandidateList(key) {
 }
 function rmSyncManualInput(key) {
   const state = RM_STATE[key];
-  if (state.locked || !state.enabled) return;
+  if (state.locked || !rmIsUsable(key)) return;
   const value = rmValue(key);
   state.value = value;
   if (key === 'basic-species') {
@@ -326,6 +375,224 @@ function rmSyncManualInput(key) {
   state.candidateId = matched ? matched.id : null;
 }
 
+// 手動編集の確定時（change）に依存関係を処理する。入力途中では処理しない。
+function rmCommitManualInput(key) {
+  if (!RM_DATA) return;
+  const state = RM_STATE[key];
+  if (state.locked || !rmIsUsable(key)) return;
+  rmSyncManualInput(key);
+  // 種族を手動編集した場合は標準特徴を適用する（独自入力・空欄では変更しない）
+  if (key === 'basic-species') rmApplyStandardFeature(true);
+  rmAfterItemChange(key, { manual: true, pending: new Set() });
+}
+
+// ===== STEP7: 条件付き抽選・依存関係 =====
+
+// 髪の適合条件（明らかに両立しない組み合わせのみ。後から調整しやすいようここで管理する）
+const RM_HAIR_RULES = {
+  // 髪の長さid -> 除外する前髪id
+  bangsExcludedByLength: { veryShort: ['oneEyeCovered', 'bothEyesCovered', 'longBangs'] },
+  // 髪型id -> 除外する髪質id
+  textureExcludedByStyle: { sportsCut: ['looseWave', 'strongWave'] }
+};
+
+// 現在使用できる項目か（ユーザーOFFでも条件無効化中でもない）
+function rmIsUsable(key) {
+  const state = RM_STATE[key];
+  return state.enabled && !state.disabledByCondition;
+}
+
+function rmSkinGroup(label) {
+  const found = RM_DATA.body.skin.candidates.find(x => x.label === (label || '').trim());
+  return found ? found.group : null;
+}
+
+// 競合などの短い通知
+let rmWarnTimer = null;
+function rmWarn(message) {
+  const el = document.getElementById('rmWarning');
+  if (!el) return;
+  el.textContent = message;
+  el.hidden = false;
+  clearTimeout(rmWarnTimer);
+  rmWarnTimer = setTimeout(() => { el.hidden = true; }, 6000);
+}
+
+// 条件による無効化の対象項目と、現在の無効化理由
+const RM_CONDITION_TARGETS = [
+  'hair-extraColor',
+  'eyes-baseColor', 'eyes-specialColor', 'eyes-extraColor', 'eyes-pupil', 'eyes-effect',
+  'outfit-decorationAmount'
+];
+function rmDesiredDisableReasons() {
+  const reasons = {};
+  RM_CONDITION_TARGETS.forEach(k => { reasons[k] = []; });
+  const hairSpecial = RM_STATE['hair-specialColor'];
+  if (!hairSpecial.enabled) reasons['hair-extraColor'].push('特殊カラーがOFF');
+  else if (rmValue('hair-specialColor').trim() === '単色') reasons['hair-extraColor'].push('単色');
+  if (rmValue('eyes-shape').trim() === '糸目') {
+    ['eyes-baseColor', 'eyes-specialColor', 'eyes-extraColor', 'eyes-pupil', 'eyes-effect']
+      .forEach(k => reasons[k].push('糸目'));
+  }
+  const eyesSpecial = RM_STATE['eyes-specialColor'];
+  if (!eyesSpecial.enabled) reasons['eyes-extraColor'].push('特殊カラーがOFF');
+  else if (rmIsUsable('eyes-specialColor') && rmValue('eyes-specialColor').trim() === '単色') {
+    reasons['eyes-extraColor'].push('単色');
+  }
+  const decoration = RM_STATE['outfit-decorationType'];
+  if (!decoration.enabled) reasons['outfit-decorationAmount'].push('装飾の種類がOFF');
+  else if (rmValue('outfit-decorationType').trim() === '装飾なし') {
+    reasons['outfit-decorationAmount'].push('装飾なし');
+  }
+  return reasons;
+}
+
+// 無効化状態を現在の条件に合わせ、復帰した項目を処理する。
+// 復帰時の再抽選で条件が変わる場合があるため、解消するまで再評価する。
+let rmSyncingConditions = false;
+function rmSyncConditions(pending) {
+  if (rmSyncingConditions) return; // 外側のループが再評価する
+  rmSyncingConditions = true;
+  try {
+    let guard = 0;
+    while (guard++ < 30) {
+      const desired = rmDesiredDisableReasons();
+      let acted = false;
+      for (const key of RM_CONDITION_TARGETS) {
+        const state = RM_STATE[key];
+        const wantDisabled = desired[key].length > 0;
+        const reason = desired[key].join('・');
+        if (wantDisabled && !state.disabledByCondition) {
+          state.disabledByCondition = true;
+          state.disableReason = reason;
+          rmRefreshItem(key);
+          acted = true;
+        } else if (wantDisabled && state.disabledByCondition && state.disableReason !== reason) {
+          state.disableReason = reason;
+          rmRefreshItem(key);
+          acted = true;
+        } else if (!wantDisabled && state.disabledByCondition) {
+          state.disabledByCondition = false;
+          state.disableReason = '';
+          rmRefreshItem(key);
+          // 復帰処理：ユーザーOFFは維持、ロック中は値とロック状態を復元、
+          // 未ロックは適合する候補から再抽選（一括抽選で後から抽選される項目は除く）
+          if (state.enabled && !state.locked) {
+            if (!pending.has(key)) rmDrawItem(key, pending);
+          } else if (state.enabled && state.locked) {
+            rmResolveColorConflicts(key, false);
+          }
+          acted = true;
+          break;
+        }
+      }
+      if (!acted) break;
+    }
+  } finally {
+    rmSyncingConditions = false;
+  }
+}
+
+// 親項目と関連項目の適合ペア。判定できない場合（空欄・独自入力）は両立するものとして扱う。
+const RM_DEPENDENT_PAIRS = [
+  {
+    parent: 'hair-length', child: 'hair-style',
+    compatible: function () {
+      const length = RM_DATA.hair.length.find(x => x.label === rmValue('hair-length').trim());
+      const style = RM_DATA.hair.style.find(x => x.label === rmValue('hair-style').trim());
+      if (!length || !style) return true;
+      return style.lengths.includes(length.id);
+    }
+  },
+  {
+    parent: 'hair-length', child: 'hair-bangs',
+    compatible: function () {
+      const length = RM_DATA.hair.length.find(x => x.label === rmValue('hair-length').trim());
+      const bangs = RM_DATA.hair.bangs.find(x => x.label === rmValue('hair-bangs').trim());
+      if (!length || !bangs) return true;
+      return !(RM_HAIR_RULES.bangsExcludedByLength[length.id] || []).includes(bangs.id);
+    }
+  },
+  {
+    parent: 'hair-style', child: 'hair-texture',
+    compatible: function () {
+      const style = RM_DATA.hair.style.find(x => x.label === rmValue('hair-style').trim());
+      const texture = RM_DATA.hair.texture.find(x => x.label === rmValue('hair-texture').trim());
+      if (!style || !texture) return true;
+      return !(RM_HAIR_RULES.textureExcludedByStyle[style.id] || []).includes(texture.id);
+    }
+  },
+  {
+    parent: 'basic-species', child: 'body-skin',
+    compatible: function () {
+      const resolved = rmResolveSpecies(rmValue('basic-species'));
+      if (!resolved || resolved.category.id !== 'human') return true;
+      return rmSkinGroup(rmValue('body-skin')) !== 'nonHuman';
+    }
+  }
+];
+
+function rmAdjustDependents(changedKey, opts) {
+  RM_DEPENDENT_PAIRS.forEach(pair => {
+    if (pair.parent === changedKey) {
+      if (pair.compatible()) return;
+      if (!rmIsUsable(pair.child)) return;
+      if (RM_STATE[pair.child].locked) {
+        // 抽選時は候補制限で回避済み。手動編集で競合した場合はロック値を維持して警告する
+        if (opts.manual) rmWarn('ロック中の項目と競合しています。値を確認してください。');
+        return;
+      }
+      if (opts.pending.has(pair.child)) return;
+      if (rmValue(pair.child).trim() === '') return; // 空欄は勝手に補完しない
+      rmDrawItem(pair.child, opts.pending);
+    } else if (pair.child === changedKey && opts.manual) {
+      // 関連項目を手動編集して、ロック中の親項目と競合した場合も警告する（入力値は維持）
+      if (!pair.compatible() && RM_STATE[pair.parent].locked) {
+        rmWarn('ロック中の項目と競合しています。値を確認してください。');
+      }
+    }
+  });
+}
+
+// カラーの重複防止。OFF・条件無効化中のカラーは対象に含めない。
+const RM_COLOR_GROUPS = [
+  ['hair-baseColor', 'hair-extraColor'],
+  ['eyes-baseColor', 'eyes-extraColor'],
+  ['outfit-mainColor', 'outfit-subColor', 'outfit-accentColor']
+];
+function rmResolveColorConflicts(changedKey, manual) {
+  const group = RM_COLOR_GROUPS.find(g => g.includes(changedKey));
+  if (!group || !rmIsUsable(changedKey)) return;
+  const value = rmValue(changedKey).trim();
+  if (value === '' || value === 'なし') return;
+  if (!RM_DATA.colors.colors.some(c => c.label === value)) return; // 独自入力は色として判定しない
+  group.filter(k => k !== changedKey).forEach(otherKey => {
+    if (!rmIsUsable(otherKey)) return;
+    if (rmValue(otherKey).trim() !== value) return;
+    const changedState = RM_STATE[changedKey];
+    const otherState = RM_STATE[otherKey];
+    if (otherState.locked && changedState.locked) {
+      rmWarn('ロック中のカラーと重複しています。値を確認してください。');
+    } else if (otherState.locked && !changedState.locked) {
+      if (manual) {
+        // 手動入力した値は置き換えず、ロック値を維持して警告する
+        rmWarn('ロック中のカラーと重複しています。値を確認してください。');
+      } else {
+        rmDrawItem(changedKey, new Set());
+      }
+    } else if (!otherState.locked) {
+      rmDrawItem(otherKey, new Set());
+    }
+  });
+}
+
+// 項目の値が変わった後の共通処理（抽選・手動編集確定・ON復帰）
+function rmAfterItemChange(key, opts) {
+  rmAdjustDependents(key, opts);
+  rmResolveColorConflicts(key, opts.manual);
+  rmSyncConditions(opts.pending);
+}
+
 // ===== STEP6: ロック・ON/OFF =====
 
 // 項目ごとのDOM要素（ボタン接続時に登録する）
@@ -336,17 +603,26 @@ function rmRefreshItem(key) {
   const state = RM_STATE[key];
   const els = RM_ELS[key];
   if (!els) return;
-  // OFF中はグレーアウトを優先し、ロック状態は内部に保持したまま表示しない
-  els.item.classList.toggle('locked', state.locked && state.enabled);
-  els.item.classList.toggle('is-off', !state.enabled);
-  els.input.readOnly = state.locked || !state.enabled;
-  if (els.drawBtn) els.drawBtn.disabled = state.locked || !state.enabled;
-  if (els.standardBtn) els.standardBtn.disabled = state.locked || !state.enabled;
-  els.lockBtn.disabled = !state.enabled;
+  // OFF・条件無効化中はグレーアウトを優先し、ロック状態は内部に保持したまま表示しない
+  const usable = rmIsUsable(key);
+  els.item.classList.toggle('locked', state.locked && usable);
+  els.item.classList.toggle('is-off', !usable);
+  els.input.readOnly = state.locked || !usable;
+  if (els.drawBtn) els.drawBtn.disabled = state.locked || !usable;
+  if (els.standardBtn) els.standardBtn.disabled = state.locked || !usable;
+  els.lockBtn.disabled = !usable;
   els.lockBtn.innerHTML = state.locked ? RM_ICONS.lockClosed : RM_ICONS.lock;
   els.lockBtn.setAttribute('aria-pressed', String(state.locked));
   els.lockBtn.title = state.locked ? 'ロック解除' : 'ロック';
-  if (els.toggleInput) els.toggleInput.checked = state.enabled;
+  if (els.toggleInput) {
+    els.toggleInput.checked = state.enabled;
+    els.toggleInput.disabled = state.disabledByCondition;
+  }
+  if (els.note) {
+    els.note.hidden = !state.disabledByCondition;
+    els.note.textContent = state.disabledByCondition
+      ? state.disableReason + 'のため使用しません' : '';
+  }
   rmRefreshCategoryLock(els.categoryId);
 }
 
@@ -357,8 +633,9 @@ function rmRefreshCategoryLock(catId) {
     '.rm-category[data-category="' + catId + '"] .rm-cat-lock');
   if (!btn) return;
   const operable = cat.items
-    .map(item => RM_STATE[catId + '-' + item.id])
-    .filter(state => state.enabled);
+    .map(item => catId + '-' + item.id)
+    .filter(key => rmIsUsable(key))
+    .map(key => RM_STATE[key]);
   const lockedCount = operable.filter(state => state.locked).length;
   const allLocked = operable.length > 0 && lockedCount === operable.length;
   btn.classList.toggle('all-locked', allLocked);
@@ -369,7 +646,7 @@ function rmRefreshCategoryLock(catId) {
 
 function rmToggleLock(key) {
   const state = RM_STATE[key];
-  if (!state.enabled) return;
+  if (!rmIsUsable(key)) return;
   state.locked = !state.locked;
   rmRefreshItem(key);
 }
@@ -378,7 +655,7 @@ function rmToggleLock(key) {
 function rmToggleCategoryLock(catId) {
   const cat = RM_CATEGORIES.find(c => c.id === catId);
   const keys = cat.items.map(item => catId + '-' + item.id)
-    .filter(key => RM_STATE[key].enabled);
+    .filter(key => rmIsUsable(key));
   if (keys.length === 0) return;
   const target = !keys.every(key => RM_STATE[key].locked);
   keys.forEach(key => { RM_STATE[key].locked = target; });
@@ -413,25 +690,39 @@ document.querySelectorAll('#random .rm-item').forEach(el => {
   RM_ELS[key] = {
     item: el, categoryId: el.dataset.category, input: rmInput(key),
     drawBtn: drawBtn, standardBtn: standardBtn, lockBtn: lockBtn,
-    toggleInput: toggleInput
+    toggleInput: toggleInput, note: el.querySelector('.rm-note')
   };
   if (drawBtn) drawBtn.onclick = () => rmDrawItem(key);
   if (standardBtn) standardBtn.onclick = () => rmApplyStandardFeature(false);
   lockBtn.onclick = () => rmToggleLock(key);
   if (toggleInput) {
     toggleInput.onchange = () => {
-      // OFFにしても入力値とロック状態は保持し、ONに戻すとそのまま復元される
+      // OFFにしても入力値とロック状態は保持し、ONに戻すとそのまま復元される。
+      // 復元・OFF化に伴う依存関係（無効化・復帰・カラー重複）も処理する。
       RM_STATE[key].enabled = toggleInput.checked;
       rmRefreshItem(key);
+      if (toggleInput.checked) {
+        rmAfterItemChange(key, { manual: false, pending: new Set() });
+      } else {
+        rmSyncConditions(new Set());
+      }
     };
   }
   rmInput(key).addEventListener('input', () => { if (RM_DATA) rmSyncManualInput(key); });
+  rmInput(key).addEventListener('change', () => rmCommitManualInput(key));
 });
 document.querySelectorAll('#random .rm-category').forEach(el => {
   el.querySelector('.rm-cat-draw').onclick = () => rmDrawCategory(el.dataset.category);
   el.querySelector('.rm-cat-lock').onclick = () => rmToggleCategoryLock(el.dataset.category);
 });
 document.getElementById('randomDrawAll').onclick = rmDrawAll;
+
+// 競合などの通知表示欄
+const rmWarningEl = document.createElement('p');
+rmWarningEl.id = 'rmWarning';
+rmWarningEl.className = 'rm-warning';
+rmWarningEl.hidden = true;
+document.querySelector('#random .card').appendChild(rmWarningEl);
 
 Promise.all(Object.entries(RM_DATA_FILES).map(([name, path]) =>
   fetch(path)
@@ -442,6 +733,7 @@ Promise.all(Object.entries(RM_DATA_FILES).map(([name, path]) =>
   // 読み込み前に入力されていた内容があれば状態へ同期する
   Object.keys(RM_STATE).forEach(rmSyncManualInput);
   rmEnableDrawButtons();
+  rmSyncConditions(new Set());
 }).catch(err => {
   console.error(err);
   rmShowLoadError();

@@ -158,6 +158,8 @@ button:disabled:active{transform:none}
 .rm-item.locked input[type="text"],.rm-item.is-off input[type="text"]{cursor:default}
 .rm-cat-lock.all-locked{background:var(--rose);border-color:var(--mauve);color:var(--ink)}
 .rm-cat-lock.partial{background:var(--beige);border-color:var(--rose-deep);color:var(--ink)}
+.rm-note{margin:4px 0 0;font-size:12px;color:#A58593}
+.rm-warning{color:#B03060;font-weight:700;font-size:13px}
 
 /* fixed draw-all bar (visible only while the random tab section is active) */
 .random-fixed-bar{position:fixed;left:0;right:0;bottom:0;z-index:20;
