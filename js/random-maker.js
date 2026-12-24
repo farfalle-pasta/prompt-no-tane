@@ -1,11 +1,12 @@
 // ランダムキャラクターメーカー
-// STEP1: 画面構成 / STEP5: 基本抽選・手動編集
-// ロック・ON/OFF（STEP6）、依存関係の詳細制御（STEP7）、コピー（STEP8）は未実装。
+// STEP1: 画面構成 / STEP5: 基本抽選・手動編集 / STEP6: ロック・ON/OFF
+// 条件による無効化・依存関係の詳細制御（STEP7）、コピー（STEP8）は未実装。
 // カテゴリと項目はこの定義から生成し、抽選候補は data/ のJSONから読み込む。
 
 const RM_ICONS = {
   dice: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="8.6" cy="8.6" r="1.15" fill="currentColor" stroke="none"/><circle cx="15.4" cy="8.6" r="1.15" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.15" fill="currentColor" stroke="none"/><circle cx="8.6" cy="15.4" r="1.15" fill="currentColor" stroke="none"/><circle cx="15.4" cy="15.4" r="1.15" fill="currentColor" stroke="none"/></svg>',
   lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0"/></svg>',
+  lockClosed: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
   chevron: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
   pencil: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z"/><path d="M14.5 6.5l3 3"/></svg>',
   copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>',
@@ -114,7 +115,7 @@ const RM_DATA_FILES = {
 };
 let RM_DATA = null;
 
-// 項目の状態。locked / enabled / disabledByCondition はSTEP6・7で使う（現在は初期値のまま）。
+// 項目の状態。locked（STEP6）/ enabled＝ON/OFF（STEP6）/ disabledByCondition（STEP7で使う）。
 // basic-species の状態には categoryId（大分類id）も持たせる。
 const RM_STATE = {};
 RM_CATEGORIES.forEach(cat => cat.items.forEach(item => {
@@ -149,6 +150,11 @@ function rmDrawColor(excludeValues) {
   const list = RM_DATA.colors.colors.filter(c => !excludeValues.includes(c.label));
   return rmDrawFrom(list, false);
 }
+// 他項目の色を除外条件として集める。OFFの項目の保存値は現在の設定値として扱わない。
+// ロック中の値は現在の設定値として参照する。
+function rmColorExclusions(keys) {
+  return keys.filter(k => RM_STATE[k].enabled).map(k => rmValue(k).trim());
+}
 
 // 種族の表示名（亜人・擬人化は接尾辞を付ける）と、入力値からの解決
 function rmSpeciesDisplayLabel(category, species) {
@@ -171,6 +177,8 @@ function rmResolveSpecies(value) {
 
 // 種族固有の身体的特徴へ標準設定を適用する。適用できない場合は既存値を変更しない。
 function rmApplyStandardFeature(silent) {
+  const featureState = RM_STATE['body-speciesFeature'];
+  if (featureState.locked || !featureState.enabled) return false;
   const resolved = rmResolveSpecies(rmValue('basic-species'));
   if (!resolved) {
     if (!silent) alert('現在の種族が登録済みの種族と一致しないため、標準設定を適用できません。');
@@ -205,14 +213,14 @@ const RM_DRAWERS = {
   },
   'hair-bangs': () => rmDrawFrom(RM_DATA.hair.bangs, false),
   'hair-texture': () => rmDrawFrom(RM_DATA.hair.texture, false),
-  'hair-baseColor': () => rmDrawColor([rmValue('hair-extraColor').trim()]),
+  'hair-baseColor': () => rmDrawColor(rmColorExclusions(['hair-extraColor'])),
   'hair-specialColor': () => rmDrawFrom(RM_DATA.hair.specialColor, true),
-  'hair-extraColor': () => rmDrawColor([rmValue('hair-baseColor').trim()]),
+  'hair-extraColor': () => rmDrawColor(rmColorExclusions(['hair-baseColor'])),
 
   'eyes-shape': () => rmDrawFrom(RM_DATA.eyes.shape, false),
-  'eyes-baseColor': () => rmDrawColor([rmValue('eyes-extraColor').trim()]),
+  'eyes-baseColor': () => rmDrawColor(rmColorExclusions(['eyes-extraColor'])),
   'eyes-specialColor': () => rmDrawFrom(RM_DATA.eyes.specialColor, true),
-  'eyes-extraColor': () => rmDrawColor([rmValue('eyes-baseColor').trim()]),
+  'eyes-extraColor': () => rmDrawColor(rmColorExclusions(['eyes-baseColor'])),
   'eyes-pupil': () => rmDrawFrom(RM_DATA.eyes.pupil, true),
   'eyes-eyelashes': () => rmDrawFrom(RM_DATA.eyes.eyelashes, true),
   'eyes-effect': () => rmDrawFrom(RM_DATA.eyes.effect, true),
@@ -238,20 +246,22 @@ const RM_DRAWERS = {
   'outfit-world': () => rmDrawFrom(RM_DATA.fashion.world, false),
   'outfit-silhouette': () => rmDrawFrom(RM_DATA.fashion.silhouette, false),
   'outfit-mainColor': () => rmDrawColor(
-    [rmValue('outfit-subColor').trim(), rmValue('outfit-accentColor').trim()]),
+    rmColorExclusions(['outfit-subColor', 'outfit-accentColor'])),
   'outfit-subColor': () => rmDrawColor(
-    [rmValue('outfit-mainColor').trim(), rmValue('outfit-accentColor').trim()]),
+    rmColorExclusions(['outfit-mainColor', 'outfit-accentColor'])),
   'outfit-accentColor': function () {
     const presence = rmPickWeighted(RM_DATA.fashion.accentColor.presence);
     if (presence.id === 'noColor') return { value: presence.label, candidateId: presence.id };
     return rmDrawColor(
-      [rmValue('outfit-mainColor').trim(), rmValue('outfit-subColor').trim()]);
+      rmColorExclusions(['outfit-mainColor', 'outfit-subColor']));
   },
   'outfit-decorationType': () => rmDrawFrom(RM_DATA.fashion.decorationType, true),
   'outfit-decorationAmount': () => rmDrawFrom(RM_DATA.fashion.decorationAmount, true)
 };
 
 function rmDrawItem(key) {
+  const state = RM_STATE[key];
+  if (state.locked || !state.enabled) return;
   const result = RM_DRAWERS[key]();
   if (result) {
     const extra = result.categoryId ? { categoryId: result.categoryId } : {};
@@ -301,8 +311,9 @@ function rmCandidateList(key) {
   }
 }
 function rmSyncManualInput(key) {
-  const value = rmValue(key);
   const state = RM_STATE[key];
+  if (state.locked || !state.enabled) return;
+  const value = rmValue(key);
   state.value = value;
   if (key === 'basic-species') {
     const resolved = rmResolveSpecies(value);
@@ -315,11 +326,72 @@ function rmSyncManualInput(key) {
   state.candidateId = matched ? matched.id : null;
 }
 
+// ===== STEP6: ロック・ON/OFF =====
+
+// 項目ごとのDOM要素（ボタン接続時に登録する）
+const RM_ELS = {};
+
+// 状態（locked / enabled）を画面表示へ反映する。入力値そのものは変更しない。
+function rmRefreshItem(key) {
+  const state = RM_STATE[key];
+  const els = RM_ELS[key];
+  if (!els) return;
+  // OFF中はグレーアウトを優先し、ロック状態は内部に保持したまま表示しない
+  els.item.classList.toggle('locked', state.locked && state.enabled);
+  els.item.classList.toggle('is-off', !state.enabled);
+  els.input.readOnly = state.locked || !state.enabled;
+  if (els.drawBtn) els.drawBtn.disabled = state.locked || !state.enabled;
+  if (els.standardBtn) els.standardBtn.disabled = state.locked || !state.enabled;
+  els.lockBtn.disabled = !state.enabled;
+  els.lockBtn.innerHTML = state.locked ? RM_ICONS.lockClosed : RM_ICONS.lock;
+  els.lockBtn.setAttribute('aria-pressed', String(state.locked));
+  els.lockBtn.title = state.locked ? 'ロック解除' : 'ロック';
+  if (els.toggleInput) els.toggleInput.checked = state.enabled;
+  rmRefreshCategoryLock(els.categoryId);
+}
+
+// 一括ロックボタンの表示を、操作可能な項目（OFF以外）のロック状況に合わせる
+function rmRefreshCategoryLock(catId) {
+  const cat = RM_CATEGORIES.find(c => c.id === catId);
+  const btn = document.querySelector(
+    '.rm-category[data-category="' + catId + '"] .rm-cat-lock');
+  if (!btn) return;
+  const operable = cat.items
+    .map(item => RM_STATE[catId + '-' + item.id])
+    .filter(state => state.enabled);
+  const lockedCount = operable.filter(state => state.locked).length;
+  const allLocked = operable.length > 0 && lockedCount === operable.length;
+  btn.classList.toggle('all-locked', allLocked);
+  btn.classList.toggle('partial', lockedCount > 0 && !allLocked);
+  btn.innerHTML = allLocked ? RM_ICONS.lockClosed : RM_ICONS.lock;
+  btn.setAttribute('aria-pressed', String(allLocked));
+}
+
+function rmToggleLock(key) {
+  const state = RM_STATE[key];
+  if (!state.enabled) return;
+  state.locked = !state.locked;
+  rmRefreshItem(key);
+}
+
+// 操作可能な項目がすべてロック済みなら一括解除、それ以外は一括ロック。OFFの項目は対象外。
+function rmToggleCategoryLock(catId) {
+  const cat = RM_CATEGORIES.find(c => c.id === catId);
+  const keys = cat.items.map(item => catId + '-' + item.id)
+    .filter(key => RM_STATE[key].enabled);
+  if (keys.length === 0) return;
+  const target = !keys.every(key => RM_STATE[key].locked);
+  keys.forEach(key => { RM_STATE[key].locked = target; });
+  keys.forEach(rmRefreshItem);
+}
+
 // データ読み込みとボタン有効化
 function rmEnableDrawButtons() {
   document.querySelectorAll(
-    '#random .rm-draw, #random .rm-cat-draw, #random .rm-standard, #randomDrawAll')
+    '#random .rm-draw, #random .rm-cat-draw, #random .rm-standard, #randomDrawAll,'
+    + ' #random .rm-lock, #random .rm-cat-lock, #random .switch input')
     .forEach(btn => { btn.disabled = false; });
+  Object.keys(RM_STATE).forEach(rmRefreshItem);
 }
 function rmShowLoadError() {
   const card = document.querySelector('#random .card');
@@ -335,13 +407,29 @@ function rmShowLoadError() {
 document.querySelectorAll('#random .rm-item').forEach(el => {
   const key = el.dataset.category + '-' + el.dataset.item;
   const drawBtn = el.querySelector('.rm-draw');
-  if (drawBtn) drawBtn.onclick = () => rmDrawItem(key);
   const standardBtn = el.querySelector('.rm-standard');
+  const lockBtn = el.querySelector('.rm-lock');
+  const toggleInput = el.querySelector('.switch input');
+  RM_ELS[key] = {
+    item: el, categoryId: el.dataset.category, input: rmInput(key),
+    drawBtn: drawBtn, standardBtn: standardBtn, lockBtn: lockBtn,
+    toggleInput: toggleInput
+  };
+  if (drawBtn) drawBtn.onclick = () => rmDrawItem(key);
   if (standardBtn) standardBtn.onclick = () => rmApplyStandardFeature(false);
+  lockBtn.onclick = () => rmToggleLock(key);
+  if (toggleInput) {
+    toggleInput.onchange = () => {
+      // OFFにしても入力値とロック状態は保持し、ONに戻すとそのまま復元される
+      RM_STATE[key].enabled = toggleInput.checked;
+      rmRefreshItem(key);
+    };
+  }
   rmInput(key).addEventListener('input', () => { if (RM_DATA) rmSyncManualInput(key); });
 });
 document.querySelectorAll('#random .rm-category').forEach(el => {
   el.querySelector('.rm-cat-draw').onclick = () => rmDrawCategory(el.dataset.category);
+  el.querySelector('.rm-cat-lock').onclick = () => rmToggleCategoryLock(el.dataset.category);
 });
 document.getElementById('randomDrawAll').onclick = rmDrawAll;
 

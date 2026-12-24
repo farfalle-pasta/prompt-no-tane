@@ -150,11 +150,14 @@ button:disabled:active{transform:none}
 .switch input:disabled+.switch-track{opacity:.55}
 .switch input:focus-visible+.switch-track{outline:3px solid rgba(230,140,171,.55);outline-offset:2px}
 
-/* locked / OFF states (behavior comes in a later step) */
+/* locked / OFF states */
 .rm-item.locked .rm-lock{background:var(--rose);border-color:var(--mauve);color:var(--ink)}
 .rm-item.locked input[type="text"]{background:var(--beige);border-color:var(--rose-deep)}
 .rm-item.is-off input[type="text"]{opacity:.45;background:#F3ECEA}
 .rm-item.is-off .rm-item-head>label:first-child{color:#A58593}
+.rm-item.locked input[type="text"],.rm-item.is-off input[type="text"]{cursor:default}
+.rm-cat-lock.all-locked{background:var(--rose);border-color:var(--mauve);color:var(--ink)}
+.rm-cat-lock.partial{background:var(--beige);border-color:var(--rose-deep);color:var(--ink)}
 
 /* fixed draw-all bar (visible only while the random tab section is active) */
 .random-fixed-bar{position:fixed;left:0;right:0;bottom:0;z-index:20;
