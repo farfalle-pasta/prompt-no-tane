@@ -1,0 +1,24 @@
+[
+  {
+    "id": "sample-costume-1",
+    "title": "星空フリルドレス（サンプル）",
+    "type": "衣装",
+    "prompt": "starry sky frill dress, large ribbon, lace gloves, layered skirt, magical girl outfit",
+    "tags": [
+      "星",
+      "フリル",
+      "ドレス",
+      "ファンタジー"
+    ]
+  },
+  {
+    "id": "sample-comp-1",
+    "title": "見上げるローアングル（サンプル）",
+    "type": "構図",
+    "prompt": "low angle, looking up, dynamic pose, wind blowing hair, dramatic sky background",
+    "tags": [
+      "ローアングル",
+      "ダイナミック"
+    ]
+  }
+]
